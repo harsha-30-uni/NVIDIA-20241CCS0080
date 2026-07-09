@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoxOffice India | Premium Film Industry Analytics</title>
+  
+  <!-- CDNs for Tailwind CSS and React -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            background: "#090909",
+            cardBg: "rgba(255, 255, 255, 0.05)",
+            gold: {
+              DEFAULT: "#FFD54F",
+              hover: "#FFE082",
+              dark: "#F5B041",
+            },
+            accentRed: {
+              DEFAULT: "#E50914",
+              hover: "#F40F1E",
+            },
+            accentGreen: {
+              DEFAULT: "#22C55E",
+              hover: "#4ADE80",
+            },
+          },
+          borderRadius: {
+            'card': '20px',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090909;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+    
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0d0d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FFD54F;
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    
+    .glass-panel-hover:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 213, 79, 0.25);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+      transform: translateY(-2px);
+    }
+
+    .glass-nav {
+      background: rgba(9, 9, 9, 0.8);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .text-gradient-gold {
+      background: linear-gradient(135deg, #FFF 30%, #FFD54F 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-radial-overlay {
+      background: radial-gradient(circle at 50% 50%, rgba(9, 9, 9, 0) 0%, rgba(9, 9, 9, 0.8) 70%, rgba(9, 9, 9, 1) 100%);
+    }
+
+    .hero-bottom-fade {
+      background: linear-gradient(to top, rgba(9, 9, 9, 1) 0%, rgba(9, 9, 9, 0.4) 50%, rgba(9, 9, 9, 0) 100%);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.5s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="selection:bg-gold selection:text-black">
+  <div id="root"></div>
+
+  <!-- Lucide Icons UMD script -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- React code with Babel compilation -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // --- MOCK DATABASE ---
+    const initialMovies = [
+      {
+        id: "pushpa-2",
+        title: "Pushpa 2: The Rule",
+        tagline: "The Rule Begins",
+        backdrop: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1200&q=80",
+        poster: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=400&q=80",
+        language: "Telugu (Hindi/Tamil/Kannada/Malayalam)",
+        genre: ["Action", "Drama", "Crime"],
+        rating: 8.8,
+        certificate: "UA",
+        runtime: "3h 01m",
+        releaseDate: "2024-12-05",
+        todayCollection: 4.80,
+        yesterdayCollection: 5.20,
+        openingDay: 175.00,
+        openingWeekend: 512.00,
+        indiaNet: 1045.00,
+        indiaGross: 1254.00,
+        overseas: 410.00,
+        worldwide: 1664.00,
+        budget: 500.00,
+        screens: 9800,
+        occupancy: 82.5,
+        verdict: "All-Time Blockbuster",
+        roi: 232.8,
+        director: "Sukumar",
+        producer: "Naveen Yerneni, Y. Ravi Shankar",
+        cast: ["Allu Arjun", "Fahadh Faasil", "Rashmika Mandanna"],
+        music: "Devi Sri Prasad (DSP)",
+        distributor: "Mythri Movie Makers",
+        overview: "Pushpa Raj has established himself as the absolute kingpin of the red sanders smuggling syndicate. However, his rise has created ruthless adversaries, leading to an explosive clash of egos, power, and survival.",
+        dayWise: [
+          { day: 1, date: "Dec 5", collection: 175.00, occupancy: 92 },
+          { day: 2, date: "Dec 6", collection: 110.00, occupancy: 78 },
+          { day: 3, date: "Dec 7", collection: 125.00, occupancy: 85 },
+          { day: 4, date: "Dec 8", collection: 202.00, occupancy: 95 },
+          { day: 5, date: "Dec 9", collection: 62.00, occupancy: 52 }
+        ],
+        stateWise: [
+          { state: "AP/TG", collection: 452 },
+          { state: "N. India", collection: 412 },
+          { state: "Karnataka", collection: 92 },
+          { state: "Tamil Nadu", collection: 58 },
+          { state: "Kerala", collection: 31 }
+        ],
+        languageWise: [
+          { language: "Telugu", collection: 520 },
+          { language: "Hindi", collection: 430 },
+          { language: "Tamil", collection: 50 }
+        ],
+        reviews: [
+          { username: "CinematicJunkie", rating: 9, text: "Allu Arjun delivers a performance for the history books! Pure fire.", date: "Dec 5, 2024", likes: 842 },
+          { username: "TradeExpert", rating: 8, text: "Box office juggernaut. Visuals are raw and gritty, outstanding production values.", date: "Dec 6, 2024", likes: 521 }
+        ],
+        awards: ["SIIMA - Best Actor"]
+      },
+      {
+        id: "kalki-2898",
+        title: "Kalki 2898 AD",
+        tagline: "The Future Begins",
+        backdrop: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80",
+        poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=400&q=80",
+        language: "Telugu (Hindi/Tamil/Malayalam)",
+        genre: ["Sci-Fi", "Action", "Mythology"],
+        rating: 8.5,
+        certificate: "UA",
+        runtime: "3h 00m",
+        releaseDate: "2024-06-27",
+        todayCollection: 1.20,
+        yesterdayCollection: 1.40,
+        openingDay: 95.00,
+        openingWeekend: 305.00,
+        indiaNet: 642.00,
+        indiaGross: 770.00,
+        overseas: 286.00,
+        worldwide: 1056.00,
+        budget: 600.00,
+        screens: 9200,
+        occupancy: 45.8,
+        verdict: "Blockbuster",
+        roi: 76.0,
+        director: "Nag Ashwin",
+        producer: "C. Aswani Dutt",
+        cast: ["Prabhas", "Amitabh Bachchan", "Kamal Haasan", "Deepika Padukone"],
+        music: "Santhosh Narayanan",
+        distributor: "Vyjayanthi Movies",
+        overview: "A modern avatar of Vishnu is believed to have descended to Earth to protect the world in a dystopian futuristic city.",
+        dayWise: [
+          { day: 1, date: "Jun 27", collection: 95.00, occupancy: 88 },
+          { day: 2, date: "Jun 28", collection: 62.00, occupancy: 70 },
+          { day: 3, date: "Jun 29", collection: 70.00, occupancy: 76 }
+        ],
+        stateWise: [
+          { state: "AP/TG", collection: 310 },
+          { state: "N. India", collection: 245 },
+          { state: "Karnataka", collection: 45 }
+        ],
+        languageWise: [
+          { language: "Telugu", collection: 340 },
+          { language: "Hindi", collection: 260 }
+        ],
+        reviews: [
+          { username: "SciFiGeek", rating: 9, text: "A phenomenal blend of Mahabharata and cyberpunk. Amitabh is awesome!", date: "Jun 27, 2024", likes: 1024 }
+        ],
+        awards: ["Best Visual Effects - National Awards"]
+      },
+      {
+        id: "jawan",
+        title: "Jawan",
+        tagline: "Ready or Not",
+        backdrop: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=1200&q=80",
+        poster: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=400&q=80",
+        language: "Hindi (Tamil/Telugu)",
+        genre: ["Action", "Thriller"],
+        rating: 8.2,
+        certificate: "UA",
+        runtime: "2h 49m",
+        releaseDate: "2023-09-07",
+        todayCollection: 0.10,
+        yesterdayCollection: 0.12,
+        openingDay: 75.00,
+        openingWeekend: 286.00,
+        indiaNet: 643.00,
+        indiaGross: 760.00,
+        overseas: 388.00,
+        worldwide: 1148.00,
+        budget: 300.00,
+        screens: 8500,
+        occupancy: 20.0,
+        verdict: "All-Time Blockbuster",
+        roi: 282.6,
+        director: "Atlee",
+        producer: "Gauri Khan",
+        cast: ["Shah Rukh Khan", "Nayanthara", "Vijay Sethupathi"],
+        music: "Anirudh Ravichander",
+        distributor: "Red Chillies Ent.",
+        overview: "A high-octane action thriller outlining the emotional journey of a man set to rectify society wrongs.",
+        dayWise: [
+          { day: 1, date: "Sep 7", collection: 75.00, occupancy: 85 },
+          { day: 2, date: "Sep 8", collection: 53.00, occupancy: 68 }
+        ],
+        stateWise: [
+          { state: "N. India", collection: 560 },
+          { state: "AP/TG", collection: 42 }
+        ],
+        languageWise: [
+          { language: "Hindi", collection: 590 },
+          { language: "Tamil", collection: 30 }
+        ],
+        reviews: [
+          { username: "SRKian", rating: 10, text: "Pure mass entertainment! SRK was brilliant.", date: "Sep 7, 2023", likes: 1420 }
+        ],
+        awards: ["Filmfare Best Actor"]
+      }
+    ];
+
+    const upcomingMovies = [
+      {
+        id: "war-2",
+        title: "War 2",
+        releaseDate: "2026-08-14",
+        genre: ["Action", "Thriller"],
+        director: "Ayan Mukerji",
+        expectedOpening: 65,
+        poster: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=400&q=80"
+      },
+      {
+        id: "spirit",
+        title: "Spirit",
+        releaseDate: "2026-12-25",
+        genre: ["Action", "Crime"],
+        director: "Sandeep Reddy Vanga",
+        expectedOpening: 85,
+        poster: "https://images.unsplash.com/photo-1533928298208-27ff66555d8d?auto=format&fit=crop&w=400&q=80"
+      }
+    ];
+
+    const initialNews = [
+      {
+        id: "n1",
+        title: "Pushpa 2 Crosses ₹1600 Cr Worldwide, Dominating Hindi Belt",
+        category: "Box Office",
+        date: "Jul 08, 2026",
+        summary: "Allu Arjun's film continues its historical theatrical run across northern states, maintaining healthy multiplex occupancy."
+      },
+      {
+        id: "n2",
+        title: "Spirit Pre-Release Theatrical Deals Touch Landmark Figures",
+        category: "Tollywood",
+        date: "Jul 05, 2026",
+        summary: "Sandeep Reddy Vanga's upcoming cop thriller starring Prabhas sets massive records in distribution rights bids."
+      }
+    ];
+
+    // --- MAIN APP COMPONENT ---
+    function App() {
+      const [movies, setMovies] = useState(initialMovies);
+      const [news, setNews] = useState(initialNews);
+      
+      // Routing state: 'home', 'movie-detail', 'admin'
+      const [page, setPage] = useState('home');
+      const [selectedMovieId, setSelectedMovieId] = useState('');
+
+      // Search state
+      const [searchQuery, setSearchQuery] = useState('');
+      const [suggestions, setSuggestions] = useState([]);
+
+      useEffect(() => {
+        if (searchQuery.trim().length > 1) {
+          const filtered = movies.filter(m => 
+            m.title.toLowerCase().includes(searchQuery.toLowerCase())
+          );
+          setSuggestions(filtered);
+        } else {
+          setSuggestions([]);
+        }
+      }, [searchQuery, movies]);
+
+      const navigateToMovie = (id) => {
+        setSelectedMovieId(id);
+        setPage('movie-detail');
+        setSearchQuery('');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      return (
+        <div className="flex flex-col min-h-screen">
+          
+          {/* STICKY NAVIGATION */}
+          <nav className="sticky top-0 z-50 w-full glass-nav transition-all duration-300">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex h-20 items-center justify-between gap-4">
+                
+                {/* Logo */}
+                <button onClick={() => setPage('home')} className="flex items-center gap-2 flex-shrink-0 text-left">
+                  <span className="text-2xl font-extrabold tracking-wider text-gold flex items-center">
+                    🎬 <span className="ml-1 text-white">BoxOffice</span><span className="text-gold">India</span>
+                  </span>
+                </button>
+
+                {/* Desktop Menu */}
+                <div className="hidden lg:flex items-center space-x-6 text-xs font-bold uppercase tracking-wider text-gray-300">
+                  <button onClick={() => setPage('home')} className="hover:text-gold transition-colors py-2">Home</button>
+                  <a href="#trending" onClick={() => setPage('home')} className="hover:text-gold transition-colors py-2">Movies</a>
+                  <a href="#collections-table" onClick={() => setPage('home')} className="hover:text-gold transition-colors py-2">Collections</a>
+                  <a href="#comparison" onClick={() => setPage('home')} className="hover:text-gold transition-colors py-2">Comparison</a>
+                  <a href="#analytics" onClick={() => setPage('home')} className="hover:text-gold transition-colors py-2">Analytics</a>
+                  <a href="#news" onClick={() => setPage('home')} className="hover:text-gold transition-colors py-2">News</a>
+                </div>
+
+                {/* Instant Search Bar */}
+                <div className="hidden md:block flex-1 max-w-xs relative">
+                  <input
+                    type="text"
+                    placeholder="Search movies..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-full px-4 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all duration-300"
+                  />
+                  {suggestions.length > 0 && (
+                    <div className="absolute top-12 left-0 w-full glass-panel rounded-card border border-white/10 shadow-2xl p-2 max-h-60 overflow-y-auto z-50">
+                      {suggestions.map((m) => (
+                        <button
+                          key={m.id}
+                          onClick={() => navigateToMovie(m.id)}
+                          className="w-full text-left flex items-center gap-3 p-2 hover:bg-white/5 rounded-lg transition-colors mt-1"
+                        >
+                          <div className="h-8 w-6 bg-gray-800 rounded flex-shrink-0">
+                            <img src={m.poster} className="h-full w-full object-cover" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-semibold text-white truncate">{m.title}</p>
+                            <p className="text-[10px] text-gray-500 truncate">{m.language.split(' ')[0]}</p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Admin button */}
+                <div>
+                  <button 
+                    onClick={() => setPage(page === 'admin' ? 'home' : 'admin')}
+                    className="flex items-center gap-1.5 border border-white/10 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-gray-300 hover:text-gold hover:bg-white/5 transition-all"
+                  >
+                    <span>Admin Panel</span>
+                  </button>
+                </div>
+
+              </div>
+            </div>
+          </nav>
+
+          {/* MAIN PAGE RENDER */}
+          <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+            {page === 'home' && (
+              <HomePage movies={movies} navigateToMovie={navigateToMovie} />
+            )}
+            
+            {page === 'movie-detail' && (
+              <MovieDetailPage 
+                movieId={selectedMovieId} 
+                movies={movies} 
+                navigateToMovie={navigateToMovie} 
+                setPage={setPage} 
+              />
+            )}
+
+            {page === 'admin' && (
+              <AdminPage 
+                movies={movies} 
+                setMovies={setMovies} 
+                news={news} 
+                setNews={setNews} 
+                setPage={setPage} 
+              />
+            )}
+          </main>
+
+          {/* FOOTER */}
+          <footer className="relative bg-[#050505] border-t border-white/5 pt-16 pb-8 text-gray-500 text-xs">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <div>
+                  <span className="text-lg font-black tracking-wider text-gold flex items-center mb-4">
+                    🎬 BoxOffice India
+                  </span>
+                  <p className="leading-relaxed">
+                    Premium real-time box office intelligence and film analytics tracking systems for the Indian entertainment industry.
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-white uppercase tracking-wider mb-4">Portals</h4>
+                  <ul className="space-y-2">
+                    <li><button onClick={() => setPage('home')} className="hover:text-gold">Home Dashboard</button></li>
+                    <li><a href="#trending" onClick={() => setPage('home')} className="hover:text-gold">Movie Charts</a></li>
+                    <li><a href="#comparison" onClick={() => setPage('home')} className="hover:text-gold">Clash Analyzer</a></li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-bold text-white uppercase tracking-wider mb-4">Admin Controls</h4>
+                  <ul className="space-y-2">
+                    <li><button onClick={() => setPage('admin')} className="hover:text-gold">Console Login</button></li>
+                    <li><button onClick={() => alert('Simulated API endpoints syncing...')} className="hover:text-gold">Multiplex Sync API</button></li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-bold text-white uppercase tracking-wider mb-4">Information</h4>
+                  <p className="leading-relaxed">
+                    Trade numbers are compiled from multiplex returns and local distributorship logs. Trade numbers are estimated.
+                  </p>
+                </div>
+              </div>
+
+              <div className="border-t border-white/5 pt-8 flex justify-between items-center">
+                <p>© {new Date().getFullYear()} BoxOffice India. Cinematic Analytics.</p>
+                <button 
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  className="px-4 py-2 border border-white/10 rounded-full hover:text-white"
+                >
+                  Back to top ↑
+                </button>
+              </div>
+            </div>
+          </footer>
+
+        </div>
+      );
+    }
+
+    // --- HOME PAGE VIEW ---
+    function HomePage({ movies, navigateToMovie }) {
+      const featured = movies[0] || initialMovies[0];
+
+      // Custom SVG Sparkline helper
+      const renderSparkline = (data, color = "#FFD54F") => {
+        const width = 100;
+        const height = 30;
+        const max = Math.max(...data, 1);
+        const min = Math.min(...data, 0);
+        const range = max - min;
+        const points = data.map((val, idx) => {
+          const x = (idx / (data.length - 1)) * width;
+          const y = height - ((val - min) / range) * (height - 4) - 2;
+          return `${x},${y}`;
+        }).join(' ');
+
+        return (
+          <svg width={width} height={height} className="overflow-visible">
+            <polyline fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={points} />
+          </svg>
+        );
+      };
+
+      // Table States
+      const [searchQuery, setSearchQuery] = useState('');
+      const [selectedLang, setSelectedLang] = useState('All');
+      const [sortField, setSortField] = useState('worldwide');
+      const [sortOrder, setSortOrder] = useState('desc');
+      const [currentPage, setCurrentPage] = useState(1);
+      const itemsPerPage = 5;
+
+      const filteredMovies = useMemo(() => {
+        let res = [...movies];
+        if (searchQuery.trim()) {
+          res = res.filter(m => m.title.toLowerCase().includes(searchQuery.toLowerCase()));
+        }
+        if (selectedLang !== 'All') {
+          res = res.filter(m => m.language.startsWith(selectedLang));
+        }
+        res.sort((a, b) => {
+          const valA = a[sortField];
+          const valB = b[sortField];
+          return sortOrder === 'desc' ? valB - valA : valA - valB;
+        });
+        return res;
+      }, [movies, searchQuery, selectedLang, sortField, sortOrder]);
+
+      const paginated = filteredMovies.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+      // Comparison States
+      const [comp1, setComp1] = useState(movies[0]?.id || '');
+      const [comp2, setComp2] = useState(movies[1]?.id || '');
+      const m1 = movies.find(m => m.id === comp1);
+      const m2 = movies.find(m => m.id === comp2);
+
+      return (
+        <div className="space-y-12 animate-fade-up">
+          
+          {/* HERO BANNER */}
+          <div className="relative rounded-card overflow-hidden min-h-[500px] flex items-end border border-white/5">
+            <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${featured.backdrop})` }} />
+            <div className="absolute inset-0 hero-radial-overlay" />
+            <div className="absolute inset-0 hero-bottom-fade" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/30 to-transparent" />
+            
+            <div className="relative z-10 p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end w-full">
+              <div className="lg:col-span-8 flex flex-col sm:flex-row gap-6 items-start sm:items-end">
+                <div className="hidden sm:block w-36 h-52 rounded-xl overflow-hidden shadow-2xl border border-white/10 flex-shrink-0">
+                  <img src={featured.poster} className="w-full h-full object-cover" />
+                </div>
+                <div>
+                  <span className="inline-block bg-accentRed text-white text-[9px] font-black uppercase px-2.5 py-1 rounded-full mb-3">
+                    ★ Featured Blockbuster
+                  </span>
+                  <h2 className="text-4xl sm:text-5xl font-black text-white leading-none mb-2">{featured.title}</h2>
+                  <p className="text-gold italic text-sm mb-4">{featured.tagline}</p>
+                  
+                  <div className="flex gap-4 text-xs font-semibold text-gray-300 mb-6">
+                    <span>★ {featured.rating} / 10</span>
+                    <span>• {featured.releaseDate}</span>
+                    <span>• {featured.runtime}</span>
+                  </div>
+
+                  <button 
+                    onClick={() => navigateToMovie(featured.id)}
+                    className="bg-gold hover:bg-gold-hover text-black font-extrabold px-6 py-3 rounded-full text-xs uppercase tracking-wider transition-all"
+                  >
+                    View Box Office Details
+                  </button>
+                </div>
+              </div>
+
+              {/* Quick stats box */}
+              <div className="lg:col-span-4 glass-panel rounded-card p-6 border border-white/10 w-full text-xs space-y-3">
+                <h4 className="font-bold uppercase tracking-wider text-gray-400 border-b border-white/5 pb-2">Collections Overview</h4>
+                <div className="flex justify-between">
+                  <span className="text-gray-500">Today's collection</span>
+                  <span className="font-bold text-gold">₹{featured.todayCollection.toFixed(2)} Cr</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-500">Domestic Net</span>
+                  <span className="font-bold text-white">₹{featured.indiaNet.toFixed(2)} Cr</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-500">Worldwide Gross</span>
+                  <span className="font-bold text-accentGreen">₹{featured.worldwide.toFixed(2)} Cr</span>
+                </div>
+                <div className="flex justify-between border-t border-white/5 pt-2">
+                  <span className="text-gray-500">Verdict</span>
+                  <span className="font-black text-accentGreen uppercase text-[10px]">{featured.verdict}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* BENTO STATS DASHBOARD */}
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="glass-panel rounded-card p-5 flex flex-col justify-between">
+              <div>
+                <span className="text-[10px] text-gray-500 uppercase font-black">Today Total Industry</span>
+                <p className="text-2xl font-black text-white mt-1">₹6.25 Cr</p>
+              </div>
+              <div className="flex justify-between items-end mt-4">
+                <span className="text-[9px] bg-accentRed/10 text-accentRed px-2 py-0.5 rounded-full font-bold">-10%</span>
+                {renderSparkline([7.5, 7.8, 8.2, 7.2, 6.9, 6.25], "#E50914")}
+              </div>
+            </div>
+
+            <div className="glass-panel rounded-card p-5 flex flex-col justify-between">
+              <div>
+                <span className="text-[10px] text-gray-500 uppercase font-black">Active Screens</span>
+                <p className="text-2xl font-black text-white mt-1">11,200</p>
+              </div>
+              <div className="flex justify-between items-end mt-4">
+                <span className="text-[9px] bg-accentGreen/10 text-accentGreen px-2 py-0.5 rounded-full font-bold">+2.4%</span>
+                {renderSparkline([10900, 10930, 11000, 11150, 11200], "#22C55E")}
+              </div>
+            </div>
+
+            <div className="glass-panel rounded-card p-5 flex flex-col justify-between">
+              <div>
+                <span className="text-[10px] text-gray-500 uppercase font-black">Featured Accum.</span>
+                <p className="text-2xl font-black text-gold mt-1">₹{featured.worldwide.toFixed(0)} Cr</p>
+              </div>
+              <div className="flex justify-between items-end mt-4">
+                <span className="text-[9px] bg-gold/10 text-gold px-2 py-0.5 rounded-full font-bold">Stable</span>
+                {renderSparkline([1000, 1200, 1400, 1550, 1664], "#FFD54F")}
+              </div>
+            </div>
+
+            <div className="glass-panel rounded-card p-5 flex flex-col justify-between">
+              <div>
+                <span className="text-[10px] text-gray-500 uppercase font-black">Avg Occupancy</span>
+                <p className="text-2xl font-black text-white mt-1">49.3%</p>
+              </div>
+              <div className="flex justify-between items-end mt-4">
+                <span className="text-[9px] bg-white/5 text-gray-400 px-2 py-0.5 rounded-full font-bold">Flat</span>
+                {renderSparkline([45, 52, 47, 50, 49.3], "#aaa")}
+              </div>
+            </div>
+          </section>
+
+          {/* TRENDING MOVIE CARDS */}
+          <section id="trending">
+            <h3 className="text-2xl font-black text-white uppercase tracking-wider mb-6 flex items-center gap-2">
+              🔥 Trending blockbusters
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+              {movies.map(m => (
+                <div key={m.id} className="glass-panel rounded-card overflow-hidden group hover:border-gold/30 hover:shadow-2xl transition-all duration-300 flex flex-col justify-between h-full">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-gray-800">
+                    <img src={m.poster} className="h-full w-full object-cover transform group-hover:scale-105 transition-all duration-500" />
+                    <span className="absolute top-3 left-3 bg-black/75 text-gold text-[10px] font-black px-2 py-1 rounded">
+                      ★ {m.rating}
+                    </span>
+                  </div>
+                  <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <span className="text-[9px] text-gray-500 uppercase font-bold block mb-1">{m.genre.join(', ')}</span>
+                      <h4 className="text-base font-bold text-white group-hover:text-gold transition-colors">{m.title}</h4>
+                      <div className="grid grid-cols-2 gap-2 bg-white/2 rounded-xl p-3 border border-white/5 mt-3 text-xs">
+                        <div>
+                          <span className="text-[9px] text-gray-500 uppercase font-semibold block">Today Net</span>
+                          <span className="font-bold text-gold">₹{m.todayCollection.toFixed(2)} Cr</span>
+                        </div>
+                        <div>
+                          <span className="text-[9px] text-gray-500 uppercase font-semibold block">Worldwide</span>
+                          <span className="font-bold text-accentGreen">₹{m.worldwide.toFixed(2)} Cr</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex gap-2 mt-4 text-xs">
+                      <button onClick={() => navigateToMovie(m.id)} className="flex-1 bg-white/5 hover:bg-white/10 text-white font-bold py-2 rounded-xl border border-white/10 uppercase tracking-wider">
+                        Details
+                      </button>
+                      <button onClick={() => alert(`Advance bookings loaded for ${m.title}`)} className="flex-1 bg-gold hover:bg-gold-hover text-black font-extrabold py-2 rounded-xl uppercase tracking-wider">
+                        Book
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* TOP GROSSING MOVIES */}
+          <section id="top-grossing" className="space-y-4">
+            <h3 className="text-2xl font-black text-white uppercase tracking-wider mb-6 flex items-center gap-2">
+              🏆 All-Time Top Grossers
+            </h3>
+            <div className="space-y-3">
+              {[...movies].sort((a, b) => b.worldwide - a.worldwide).map((m, index) => {
+                const maxWorldwide = Math.max(...movies.map(movie => movie.worldwide), 1);
+                const pct = (m.worldwide / maxWorldwide) * 100;
+                return (
+                  <div key={m.id} className="glass-panel rounded-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-white/5 hover:border-gold/30 transition-all duration-300">
+                    <div className="flex items-center gap-4 flex-1">
+                      <span className="text-2xl font-black text-gray-600 w-8 text-center">#{index + 1}</span>
+                      <div className="h-12 w-8 bg-gray-800 rounded overflow-hidden flex-shrink-0">
+                        <img src={m.poster} className="h-full w-full object-cover" />
+                      </div>
+                      <div>
+                        <button onClick={() => navigateToMovie(m.id)} className="font-extrabold text-white hover:text-gold text-left text-sm block">
+                          {m.title}
+                        </button>
+                        <span className="text-[9px] text-gray-500 uppercase font-semibold">{m.language.split(' ')[0]}</span>
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-4 flex-1 w-full sm:w-auto">
+                      <div className="flex-1 space-y-1">
+                        <div className="flex justify-between text-[9px] text-gray-500 font-bold uppercase">
+                          <span>Gross Ratio</span>
+                          <span className="text-white">{pct.toFixed(0)}%</span>
+                        </div>
+                        <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                          <div className="h-full bg-gradient-to-r from-gold to-accentGreen" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4 text-left sm:w-44 text-[11px]">
+                        <div>
+                          <span className="text-[9px] text-gray-500 uppercase font-semibold block">Worldwide</span>
+                          <span className="font-black text-accentGreen">₹{m.worldwide.toFixed(0)} Cr</span>
+                        </div>
+                        <div>
+                          <span className="text-[9px] text-gray-500 uppercase font-semibold block">India Net</span>
+                          <span className="font-bold text-white">₹{m.indiaNet.toFixed(0)} Cr</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* CUSTOM SVG INTERACTIVE ANALYTICS */}
+          <section id="analytics" className="glass-panel rounded-card p-6">
+            <div className="mb-6 pb-4 border-b border-white/5">
+              <h3 className="text-xl font-black text-white uppercase tracking-wider">Clash Visualizer</h3>
+              <p className="text-xs text-gray-500 mt-1">Simulated comparison showing Worldwide Gross collections (₹ Cr).</p>
+            </div>
+            
+            <div className="space-y-4">
+              {movies.map(m => {
+                const maxWorldwide = Math.max(...movies.map(movie => movie.worldwide), 1);
+                const barWidth = (m.worldwide / maxWorldwide) * 100;
+                
+                return (
+                  <div key={m.id} className="space-y-1 text-xs">
+                    <div className="flex justify-between font-bold">
+                      <span className="text-white">{m.title}</span>
+                      <span className="text-gold">₹{m.worldwide.toFixed(2)} Cr Worldwide</span>
+                    </div>
+                    <div className="h-3 w-full bg-white/5 rounded-full overflow-hidden">
+                      <div 
+                        className="h-full bg-gradient-to-r from-gold to-accentGreen transition-all duration-1000"
+                        style={{ width: `${barWidth}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* MOVIE COMPARISON CLASH ANALYZER */}
+          <section id="comparison" className="glass-panel rounded-card p-6">
+            <div className="mb-6 pb-4 border-b border-white/5">
+              <h3 className="text-xl font-black text-white uppercase">Movie Comparison Widget</h3>
+              <p className="text-xs text-gray-500 mt-1">Select any two films for structural comparison.</p>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4 mb-6 text-xs">
+              <div>
+                <label className="text-[10px] text-gray-500 uppercase font-black block mb-2">Movie 1</label>
+                <select value={comp1} onChange={(e) => setComp1(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white focus:outline-none">
+                  {movies.map(m => (
+                    <option key={m.id} value={m.id} className="bg-[#090909]" disabled={m.id === comp2}>{m.title}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-[10px] text-gray-500 uppercase font-black block mb-2">Movie 2</label>
+                <select value={comp2} onChange={(e) => setComp2(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white focus:outline-none">
+                  {movies.map(m => (
+                    <option key={m.id} value={m.id} className="bg-[#090909]" disabled={m.id === comp1}>{m.title}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {m1 && m2 && (
+              <div className="space-y-4 text-xs">
+                {/* Metric list */}
+                {[
+                  { label: "Worldwide Gross", key: "worldwide", suffix: " Cr" },
+                  { label: "India Net", key: "indiaNet", suffix: " Cr" },
+                  { label: "Opening Day", key: "openingDay", suffix: " Cr" },
+                  { label: "Budget", key: "budget", suffix: " Cr" },
+                  { label: "ROI %", key: "roi", suffix: "%" }
+                ].map(item => {
+                  const val1 = m1[item.key] || 0;
+                  const val2 = m2[item.key] || 0;
+                  const max = val1 + val2 > 0 ? val1 + val2 : 1;
+                  
+                  return (
+                    <div key={item.label} className="space-y-1">
+                      <div className="flex justify-between font-semibold">
+                        <span className={val1 > val2 ? "text-gold" : "text-gray-400"}>₹{val1.toFixed(0)}{item.suffix}</span>
+                        <span className="text-gray-500 uppercase tracking-widest text-[9px]">{item.label}</span>
+                        <span className={val2 > val1 ? "text-gold" : "text-gray-400"}>₹{val2.toFixed(0)}{item.suffix}</span>
+                      </div>
+                      <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden flex">
+                        <div className={`h-full ${val1 > val2 ? 'bg-gold' : 'bg-white/20'}`} style={{ width: `${(val1/max)*100}%` }} />
+                        <div className={`h-full ${val2 > val1 ? 'bg-gold' : 'bg-white/20'}`} style={{ width: `${(val2/max)*100}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* LATEST COLLECTIONS TABLE */}
+          <section id="collections-table" className="glass-panel rounded-card p-6">
+            <div className="flex flex-col sm:flex-row justify-between gap-4 mb-6 border-b border-white/5 pb-4">
+              <div>
+                <h3 className="text-xl font-black text-white uppercase">Historical Box Office Ledger</h3>
+                <p className="text-xs text-gray-500 mt-1">Full database records, sortable by collections.</p>
+              </div>
+
+              <div className="flex items-center gap-3 text-xs">
+                <input 
+                  type="text" 
+                  placeholder="Filter by title..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-gold"
+                />
+                <select 
+                  value={selectedLang} 
+                  onChange={(e) => setSelectedLang(e.target.value)}
+                  className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none cursor-pointer"
+                >
+                  <option value="All">All Languages</option>
+                  <option value="Telugu">Telugu</option>
+                  <option value="Hindi">Hindi</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto w-full">
+              <table className="w-full text-left text-xs border-collapse min-w-[700px]">
+                <thead>
+                  <tr className="border-b border-white/5 text-gray-400 font-extrabold uppercase pb-2">
+                    <th className="py-2.5">Movie</th>
+                    <th className="py-2.5 text-right cursor-pointer hover:text-white" onClick={() => setSortField('todayCollection')}>Today Net ↓</th>
+                    <th className="py-2.5 text-right cursor-pointer hover:text-white" onClick={() => setSortField('openingWeekend')}>Weekend Net ↓</th>
+                    <th className="py-2.5 text-right cursor-pointer hover:text-white" onClick={() => setSortField('indiaNet')}>India Net ↓</th>
+                    <th className="py-2.5 text-right cursor-pointer hover:text-white" onClick={() => setSortField('worldwide')}>Worldwide Gross ↓</th>
+                    <th className="py-2.5 text-center">Verdict</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {paginated.map(m => (
+                    <tr key={m.id} className="hover:bg-white/2 transition-colors">
+                      <td className="py-4">
+                        <button onClick={() => navigateToMovie(m.id)} className="font-extrabold text-white hover:text-gold text-left">
+                          {m.title}
+                          <span className="block text-[9px] text-gray-500 font-bold uppercase mt-0.5">{m.language.split(' ')[0]}</span>
+                        </button>
+                      </td>
+                      <td className="py-4 text-right font-bold text-gold">₹{m.todayCollection.toFixed(2)} Cr</td>
+                      <td className="py-4 text-right font-semibold text-gray-300">₹{m.openingWeekend.toFixed(0)} Cr</td>
+                      <td className="py-4 text-right font-bold text-white">₹{m.indiaNet.toFixed(0)} Cr</td>
+                      <td className="py-4 text-right font-black text-accentGreen">₹{m.worldwide.toFixed(0)} Cr</td>
+                      <td className="py-4 text-center">
+                        <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 bg-accentGreen/10 text-accentGreen rounded border border-accentGreen/20">
+                          {m.verdict}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* UPCOMING RELEASES COUNTDOWNS */}
+          <section id="upcoming">
+            <h3 className="text-2xl font-black text-white uppercase tracking-wider mb-6">
+              ⏰ Expected Openings & Releases
+            </h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {upcomingMovies.map(movie => (
+                <div key={movie.id} className="glass-panel rounded-card p-5 border border-white/5 flex gap-4">
+                  <div className="h-28 w-20 rounded bg-gray-800 overflow-hidden flex-shrink-0 border border-white/10">
+                    <img src={movie.poster} className="h-full w-full object-cover" />
+                  </div>
+                  <div className="flex-1 text-xs text-gray-400 space-y-2">
+                    <h4 className="text-base font-black text-white leading-tight">{movie.title}</h4>
+                    <p>Director: <strong className="text-white">{movie.director}</strong></p>
+                    <p>Release: <strong className="text-gold">{movie.releaseDate}</strong></p>
+                    <p>Expected Opening: <strong className="text-accentGreen">₹{movie.expectedOpening} Cr Net</strong></p>
+                    <button 
+                      onClick={() => alert(`Subscribed to notifications for ${movie.title}`)}
+                      className="mt-2 bg-white/5 hover:bg-white/10 text-white font-bold py-1.5 px-3 rounded-lg border border-white/10 uppercase text-[10px]"
+                    >
+                      Notify Booking Open
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* ENTERTAINMENT NEWS */}
+          <section id="news">
+            <h3 className="text-2xl font-black text-white uppercase tracking-wider mb-6 flex items-center gap-2">
+              📰 Latest Industry Reports
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {news.map(art => (
+                <div key={art.id} className="glass-panel rounded-card p-5 border border-white/5 hover:border-gold/15 transition-all">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="bg-accentRed text-white text-[8px] font-black uppercase px-2 py-0.5 rounded">{art.category}</span>
+                    <span className="text-[10px] text-gray-500 font-bold">{art.date}</span>
+                  </div>
+                  <h4 className="text-sm font-extrabold text-white mb-2 leading-snug">{art.title}</h4>
+                  <p className="text-xs text-gray-400 leading-relaxed mb-3">{art.summary}</p>
+                  <button onClick={() => alert(`Opening trade article "${art.title}"`)} className="text-gold text-[10px] font-black uppercase hover:underline">
+                    Read Report →
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+
+        </div>
+      );
+    }
+
+    // --- MOVIE DETAIL PAGE VIEW ---
+    function MovieDetailPage({ movieId, movies, navigateToMovie, setPage }) {
+      const movie = movies.find(m => m.id === movieId) || movies[0];
+      const related = movies.filter(m => m.id !== movie.id).slice(0, 2);
+
+      return (
+        <div className="space-y-10 animate-fade-up text-xs">
+          
+          <button 
+            onClick={() => setPage('home')}
+            className="text-gray-400 hover:text-white uppercase font-bold flex items-center gap-1.5"
+          >
+            ← Back to Home Dashboard
+          </button>
+
+          {/* Jumbo header */}
+          <div className="relative rounded-card overflow-hidden min-h-[350px] flex items-end border border-white/5">
+            <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${movie.backdrop})` }} />
+            <div className="absolute inset-0 hero-radial-overlay" />
+            <div className="absolute inset-0 hero-bottom-fade" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/20 to-transparent" />
+
+            <div className="relative z-10 p-6 sm:p-10 flex gap-6 items-end w-full">
+              <div className="w-24 h-36 rounded-lg overflow-hidden border border-white/10 flex-shrink-0">
+                <img src={movie.poster} className="h-full w-full object-cover" />
+              </div>
+              <div>
+                <span className="bg-accentRed text-white text-[9px] font-black uppercase px-2 py-0.5 rounded mb-2 inline-block">
+                  {movie.verdict}
+                </span>
+                <h2 className="text-3xl font-black text-white leading-tight">{movie.title}</h2>
+                <p className="text-gold italic mt-0.5 text-sm">{movie.tagline}</p>
+                <div className="flex gap-4 text-gray-300 font-semibold mt-3 text-[10px]">
+                  <span>★ {movie.rating} / 10</span>
+                  <span>• {movie.runtime}</span>
+                  <span>• {movie.releaseDate}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Collection stats cards grid */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="glass-panel rounded-card p-4">
+              <span className="text-[9px] text-gray-500 uppercase font-black">Worldwide Gross</span>
+              <p className="text-xl font-black text-accentGreen mt-1">₹{movie.worldwide.toFixed(2)} Cr</p>
+            </div>
+            <div className="glass-panel rounded-card p-4">
+              <span className="text-[9px] text-gray-500 uppercase font-black">India Net</span>
+              <p className="text-xl font-black text-white mt-1">₹{movie.indiaNet.toFixed(2)} Cr</p>
+            </div>
+            <div className="glass-panel rounded-card p-4">
+              <span className="text-[9px] text-gray-500 uppercase font-black">Overseas Gross</span>
+              <p className="text-xl font-black text-gray-300 mt-1">₹{movie.overseas.toFixed(2)} Cr</p>
+            </div>
+            <div className="glass-panel rounded-card p-4">
+              <span className="text-[9px] text-gray-500 uppercase font-black">Return (ROI)</span>
+              <p className="text-xl font-black text-gold mt-1">{movie.roi.toFixed(0)}%</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            {/* Left Column (8/12) */}
+            <div className="lg:col-span-8 space-y-6">
+              
+              {/* Daywise logs */}
+              <div className="glass-panel rounded-card p-6">
+                <h3 className="text-base font-black text-white uppercase tracking-wider mb-4">Daywise Run Breakdown</h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="border-b border-white/5 text-gray-400 font-extrabold uppercase pb-1.5">
+                        <th className="py-1">Timeline</th>
+                        <th className="py-1 text-right">Day Net</th>
+                        <th className="py-1 text-right">Occupancy %</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5 text-gray-300">
+                      {movie.dayWise.map(d => (
+                        <tr key={d.day}>
+                          <td className="py-2.5">Day {d.day} ({d.date})</td>
+                          <td className="py-2.5 text-right font-bold text-gold">₹{d.collection.toFixed(2)} Cr</td>
+                          <td className="py-2.5 text-right font-semibold text-white">{d.occupancy}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* State split graph */}
+              <div className="glass-panel rounded-card p-6">
+                <h3 className="text-base font-black text-white uppercase mb-4">State Market split (₹ Cr)</h3>
+                <div className="space-y-3">
+                  {movie.stateWise.map(st => {
+                    const max = Math.max(...movie.stateWise.map(s => s.collection), 1);
+                    return (
+                      <div key={st.state} className="space-y-1">
+                        <div className="flex justify-between font-bold">
+                          <span>{st.state}</span>
+                          <span className="text-gold">₹{st.collection.toFixed(1)} Cr</span>
+                        </div>
+                        <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                          <div className="h-full bg-gold" style={{ width: `${(st.collection/max)*100}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Reviews */}
+              <div className="glass-panel rounded-card p-6 space-y-4">
+                <h3 className="text-base font-black text-white uppercase">User Reviews</h3>
+                {movie.reviews.map((rev, idx) => (
+                  <div key={idx} className="bg-white/2 border border-white/5 rounded-xl p-4">
+                    <div className="flex justify-between mb-1.5 font-bold">
+                      <span className="text-white">{rev.username}</span>
+                      <span className="text-gold">★ {rev.rating}/10</span>
+                    </div>
+                    <p className="text-gray-400 italic">"{rev.text}"</p>
+                  </div>
+                ))}
+              </div>
+
+            </div>
+
+            {/* Right Column (4/12) */}
+            <div className="lg:col-span-4 space-y-6">
+              
+              {/* Production detail card */}
+              <div className="glass-panel rounded-card p-5 space-y-3">
+                <h4 className="font-bold text-white uppercase border-b border-white/5 pb-2">Production details</h4>
+                <div className="flex justify-between">
+                  <span className="text-gray-500">Director</span>
+                  <strong className="text-white">{movie.director}</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-500">Producer</span>
+                  <strong className="text-white">{movie.producer}</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-500">Music</span>
+                  <strong className="text-white">{movie.music}</strong>
+                </div>
+                <div className="flex justify-between border-t border-white/5 pt-2">
+                  <span className="text-gray-500">Budget</span>
+                  <strong className="text-gold">₹{movie.budget} Cr</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-500">Screens Released</span>
+                  <strong className="text-white">{movie.screens.toLocaleString()}</strong>
+                </div>
+              </div>
+
+              {/* Starring list */}
+              <div className="glass-panel rounded-card p-5">
+                <h4 className="font-bold text-white uppercase border-b border-white/5 pb-2 mb-3">Starring Cast</h4>
+                <ul className="space-y-2">
+                  {movie.cast.map(c => (
+                    <li key={c} className="flex gap-2 items-center">
+                      <div className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center font-bold text-gold">{c[0]}</div>
+                      <span className="text-gray-300 font-semibold">{c}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Awards list */}
+              <div className="glass-panel rounded-card p-5">
+                <h4 className="font-bold text-white uppercase border-b border-white/5 pb-2 mb-3">Accolades</h4>
+                <ul className="space-y-1.5">
+                  {movie.awards.map((a, index) => (
+                    <li key={index} className="text-gray-400 font-medium">🏆 {a}</li>
+                  ))}
+                </ul>
+              </div>
+
+            </div>
+
+          </div>
+
+          {/* Related grid */}
+          <div>
+            <h3 className="text-base font-black text-white uppercase mb-4">Related Blockbusters</h3>
+            <div className="grid grid-cols-2 gap-4">
+              {related.map(r => (
+                <button 
+                  key={r.id} 
+                  onClick={() => navigateToMovie(r.id)}
+                  className="glass-panel rounded-card p-4 flex gap-4 items-center text-left hover:border-gold/30"
+                >
+                  <div className="h-12 w-8 bg-gray-800 rounded overflow-hidden flex-shrink-0">
+                    <img src={r.poster} className="h-full w-full object-cover" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-white leading-tight line-clamp-1">{r.title}</h4>
+                    <p className="text-accentGreen font-bold mt-1">₹{r.worldwide.toFixed(0)} Cr Worldwide</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+        </div>
+      );
+    }
+
+    // --- ADMIN DASHBOARD PAGE VIEW ---
+    function AdminPage({ movies, setMovies, news, setNews, setPage }) {
+      const [adminTab, setAdminTab] = useState('updates');
+
+      // Update collections states
+      const [selMovieId, setSelMovieId] = useState(movies[0]?.id || '');
+      const [todayVal, setTodayVal] = useState('');
+      const [verdictVal, setVerdictVal] = useState('Blockbuster');
+
+      // Add movie states
+      const [newTitle, setNewTitle] = useState('');
+      const [newLang, setNewLang] = useState('Hindi');
+      const [newBudget, setNewBudget] = useState('');
+      const [newWorld, setNewWorld] = useState('');
+
+      const handleUpdate = (e) => {
+        e.preventDefault();
+        setMovies(prev => prev.map(m => {
+          if (m.id === selMovieId) {
+            const parsedToday = parseFloat(todayVal) || m.todayCollection;
+            const diff = parsedToday - m.todayCollection;
+            return {
+              ...m,
+              todayCollection: parsedToday,
+              verdict: verdictVal,
+              worldwide: m.worldwide + (diff > 0 ? diff : 0),
+              indiaNet: m.indiaNet + (diff > 0 ? diff : 0)
+            };
+          }
+          return m;
+        }));
+        alert('Database metrics updated!');
+        setTodayVal('');
+      };
+
+      const handleAdd = (e) => {
+        e.preventDefault();
+        if (!newTitle.trim()) return;
+
+        const budgetNum = parseFloat(newBudget) || 100;
+        const worldNum = parseFloat(newWorld) || 150;
+
+        const entry = {
+          id: newTitle.toLowerCase().replace(/\s+/g, '-'),
+          title: newTitle,
+          tagline: "High-octane action entertainment",
+          backdrop: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1200&q=80",
+          poster: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=400&q=80",
+          language: newLang,
+          genre: ["Action"],
+          rating: 7.5,
+          certificate: "UA",
+          runtime: "2h 40m",
+          releaseDate: new Date().toISOString().split('T')[0],
+          todayCollection: 1.0,
+          yesterdayCollection: 1.2,
+          openingDay: 15,
+          openingWeekend: 45,
+          indiaNet: worldNum * 0.7,
+          indiaGross: worldNum * 0.85,
+          overseas: worldNum * 0.15,
+          worldwide: worldNum,
+          budget: budgetNum,
+          screens: 4000,
+          occupancy: 50,
+          verdict: "Hit",
+          roi: ((worldNum - budgetNum)/budgetNum)*100,
+          director: "Renowned Director",
+          producer: "Top Film Studio",
+          cast: ["Lead Actor"],
+          music: "Chartbuster Composer",
+          distributor: "National Release",
+          overview: "A highly anticipated film making rounds across markets.",
+          dayWise: [{ day: 1, date: "Today", collection: 15, occupancy: 70 }],
+          stateWise: [{ state: "N. India", collection: worldNum * 0.5 }],
+          languageWise: [{ language: newLang, collection: worldNum * 0.7 }],
+          reviews: [],
+          awards: []
+        };
+
+        setMovies([...movies, entry]);
+        alert(`Registered "${newTitle}"!`);
+        setNewTitle('');
+        setNewBudget('');
+        setNewWorld('');
+      };
+
+      return (
+        <div className="space-y-8 animate-fade-up text-xs">
+          
+          <button onClick={() => setPage('home')} className="text-gray-400 hover:text-white uppercase font-bold flex items-center gap-1.5">
+            ← Exit Admin Terminal
+          </button>
+
+          <div className="glass-panel rounded-card p-6 flex justify-between items-center flex-wrap gap-4 border border-white/10">
+            <div>
+              <h2 className="text-xl font-black text-white uppercase">Central Database console</h2>
+              <p className="text-gray-500 mt-0.5">Control live tracking records.</p>
+            </div>
+
+            <div className="flex bg-white/5 rounded-full p-1 border border-white/5 font-bold uppercase tracking-wider text-[10px]">
+              <button onClick={() => setAdminTab('updates')} className={`px-4 py-2 rounded-full ${adminTab === 'updates' ? 'bg-gold text-black' : 'text-gray-400'}`}>Updates</button>
+              <button onClick={() => setAdminTab('add')} className={`px-4 py-2 rounded-full ${adminTab === 'add' ? 'bg-gold text-black' : 'text-gray-400'}`}>Add Film</button>
+            </div>
+          </div>
+
+          {adminTab === 'updates' && (
+            <div className="glass-panel rounded-card p-6 max-w-md mx-auto space-y-4">
+              <h3 className="font-bold text-white uppercase text-sm border-b border-white/5 pb-2">Record Trade Estimates</h3>
+              <form onSubmit={handleUpdate} className="space-y-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-gray-400 font-semibold uppercase">Select Movie</label>
+                  <select value={selMovieId} onChange={(e) => setSelMovieId(e.target.value)} className="bg-white/5 border border-white/10 rounded-xl p-2.5 text-white">
+                    {movies.map(m => (
+                      <option key={m.id} value={m.id} className="bg-[#090909]">{m.title}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-gray-400 font-semibold uppercase">Today's Net (₹ Cr)</label>
+                  <input type="number" step="0.01" value={todayVal} onChange={(e) => setTodayVal(e.target.value)} className="bg-white/5 border border-white/10 rounded-xl p-2 text-white" placeholder="e.g. 4.80" />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-gray-400 font-semibold uppercase">Verdict</label>
+                  <select value={verdictVal} onChange={(e) => setVerdictVal(e.target.value)} className="bg-white/5 border border-white/10 rounded-xl p-2 text-white">
+                    <option value="All-Time Blockbuster" className="bg-[#090909]">All-Time Blockbuster</option>
+                    <option value="Blockbuster" className="bg-[#090909]">Blockbuster</option>
+                    <option value="Hit" className="bg-[#090909]">Hit</option>
+                    <option value="Average" className="bg-[#090909]">Average</option>
+                  </select>
+                </div>
+
+                <button type="submit" className="w-full bg-gold hover:bg-gold-hover text-black font-extrabold py-2.5 rounded-xl uppercase tracking-wider">
+                  Save Box Office Updates
+                </button>
+              </form>
+            </div>
+          )}
+
+          {adminTab === 'add' && (
+            <div className="glass-panel rounded-card p-6 max-w-md mx-auto space-y-4">
+              <h3 className="font-bold text-white uppercase text-sm border-b border-white/5 pb-2">Add New Simulated Movie</h3>
+              <form onSubmit={handleAdd} className="space-y-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-gray-400 font-semibold uppercase">Movie Title</label>
+                  <input type="text" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="bg-white/5 border border-white/10 rounded-xl p-2 text-white" placeholder="e.g. War 2" required />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-gray-400 font-semibold uppercase">Language</label>
+                  <select value={newLang} onChange={(e) => setNewLang(e.target.value)} className="bg-white/5 border border-white/10 rounded-xl p-2.5 text-white">
+                    <option value="Hindi" className="bg-[#090909]">Hindi</option>
+                    <option value="Telugu" className="bg-[#090909]">Telugu</option>
+                    <option value="Tamil" className="bg-[#090909]">Tamil</option>
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-gray-400 font-semibold uppercase">Budget (₹ Cr)</label>
+                    <input type="number" value={newBudget} onChange={(e) => setNewBudget(e.target.value)} className="bg-white/5 border border-white/10 rounded-xl p-2 text-white" required />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-gray-400 font-semibold uppercase">Gross (₹ Cr)</label>
+                    <input type="number" value={newWorld} onChange={(e) => setNewWorld(e.target.value)} className="bg-white/5 border border-white/10 rounded-xl p-2 text-white" required />
+                  </div>
+                </div>
+
+                <button type="submit" className="w-full bg-gold hover:bg-gold-hover text-black font-extrabold py-2.5 rounded-xl uppercase tracking-wider">
+                  Create Simulated Record
+                </button>
+              </form>
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    // Render application
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
